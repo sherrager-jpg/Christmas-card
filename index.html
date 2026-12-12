@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Merry Christmas Card</title>
+<meta name="claude:search" content="Animated Christmas greeting card with falling snow, twinkling stars and a glowing decorated tree. The viewer can type any name to personalise the greeting. Dark festive night-sky look in red, green and gold.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg1:#0b1230;--bg2:#1b2a5e;--ink:#fff7e6;--gold:#ffd36b;--red:#e5383b;--green:#1f8a4c;--panel:rgba(255,255,255,.1);
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:dark}
+html{height:100%;scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;min-height:100%;background:linear-gradient(180deg,var(--bg1),var(--bg2));color:var(--ink);font-family:Georgia,'Times New Roman',serif;overflow-x:hidden}
+canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}
+.star{position:fixed;width:3px;height:3px;border-radius:50%;background:#fff;animation:tw 2.5s infinite ease-in-out;z-index:0}
+@keyframes tw{0%,100%{opacity:.15}50%{opacity:1}}
+main{position:relative;z-index:2;max-width:520px;margin:0 auto;padding:28px 18px 40px;text-align:center}
+h1{margin:6px 0 0;font-size:clamp(1.6rem,7vw,2.4rem);color:var(--gold);letter-spacing:.5px;animation:rise 1.2s both}
+.to{font-size:clamp(1.8rem,9vw,3rem);margin:8px 0 0;min-height:1.3em;word-break:break-word;font-style:italic;display:inline-block}
+.to.pop{animation:pop .7s cubic-bezier(.3,1.6,.5,1)}
+.msg{margin:10px auto 0;max-width:360px;line-height:1.5;opacity:.92;animation:rise 1.6s .4s both}
+@keyframes rise{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+@keyframes pop{0%{transform:scale(.4);opacity:0}100%{transform:scale(1);opacity:1}}
+svg{width:min(78vw,300px);height:auto;margin-top:10px;overflow:visible}
+.glow{animation:sway 4s infinite ease-in-out;transform-origin:50% 100%}
+@keyframes sway{0%,100%{transform:rotate(-1deg)}50%{transform:rotate(1deg)}}
+.l{animation:blink 1.4s infinite}
+.l:nth-child(3n){animation-delay:.4s}.l:nth-child(3n+1){animation-delay:.9s}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.25}}
+.topstar{animation:spin 6s linear infinite;transform-origin:150px 30px}
+@keyframes spin{to{transform:rotate(360deg)}}
+.panel{margin-top:18px;background:var(--panel);border:1px solid rgba(255,255,255,.2);border-radius:16px;padding:14px;backdrop-filter:blur(6px)}
+label{display:block;font-size:.9rem;margin-bottom:8px;opacity:.85}
+input{width:100%;padding:12px 14px;font-size:1.05rem;border-radius:10px;border:2px solid var(--gold);background:rgba(0,0,0,.35);color:var(--ink);font-family:inherit}
+input:focus{outline:none;box-shadow:0 0 0 3px rgba(255,211,107,.35)}
+button{margin-top:10px;padding:10px 18px;border:0;border-radius:999px;background:var(--red);color:#fff;font-size:1rem;font-family:inherit;cursor:pointer}
+button:active{transform:scale(.96)}
+.from{margin-top:14px;font-size:1rem;color:var(--gold)}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</head>
+<body>
+<canvas id="snow"></canvas>
+<main>
+  <h1>🎄 Merry Christmas 🎄</h1>
+  <div class="to" id="to">Friend</div>
+  <p class="msg">Wishing you and your family a Christmas full of joy, laughter and love!</p>
+
+  <svg viewBox="0 0 300 340" aria-label="Christmas tree">
+    <g class="glow">
+      <rect x="132" y="290" width="36" height="40" rx="4" fill="#7a4a21"/>
+      <polygon points="150,40 70,150 230,150" fill="#1f8a4c"/>
+      <polygon points="150,90 50,210 250,210" fill="#25a05a"/>
+      <polygon points="150,150 30,290 270,290" fill="#1f8a4c"/>
+      <g id="lights"></g>
+      <g class="topstar"><polygon points="150,10 156,26 173,26 159,36 164,52 150,42 136,52 141,36 127,26 144,26" fill="#ffd36b"/></g>
+    </g>
+    <g>
+      <rect x="95" y="316" width="34" height="24" rx="3" fill="#e5383b"/><rect x="109" y="316" width="6" height="24" fill="#ffd36b"/>
+      <rect x="175" y="322" width="40" height="18" rx="3" fill="#3a86ff"/><rect x="192" y="322" width="6" height="18" fill="#ffd36b"/>
+    </g>
+  </svg>
+
+  <div class="from" id="from"></div>
+
+  <div class="panel">
+    <label for="name">Change the name</label>
+    <input id="name" maxlength="30" placeholder="Type a name" autocomplete="off">
+    <label for="sender" style="margin-top:10px">From (optional)</label>
+    <input id="sender" maxlength="30" placeholder="Your name" autocomplete="off">
+    <button id="replay" type="button">✨ Replay animation</button>
+  </div>
+</main>
+
+<script>
+(function(){
+  // twinkling stars
+  for(var i=0;i<40;i++){var s=document.createElement('div');s.className='star';
+    s.style.left=Math.random()*100+'vw';s.style.top=Math.random()*60+'vh';
+    s.style.animationDelay=(Math.random()*2.5)+'s';document.body.appendChild(s);}
+
+  // tree lights
+  var NS='http://www.w3.org/2000/svg',g=document.getElementById('lights');
+  var cols=['#ffd36b','#e5383b','#3a86ff','#ff9ff3','#fff'];
+  var pts=[[150,70],[125,110],[175,110],[100,150],[150,140],[200,150],[80,190],[125,185],[175,185],[220,190],[60,240],[105,235],[150,225],[195,235],[240,240],[90,275],[150,270],[210,275]];
+  pts.forEach(function(p,i){var c=document.createElementNS(NS,'circle');
+    c.setAttribute('cx',p[0]);c.setAttribute('cy',p[1]);c.setAttribute('r',5);
+    c.setAttribute('fill',cols[i%cols.length]);c.setAttribute('class','l');g.appendChild(c);});
+
+  // name handling (textContent only, so any input is safe)
+  var to=document.getElementById('to'),from=document.getElementById('from');
+  var nameIn=document.getElementById('name'),sendIn=document.getElementById('sender');
+  function pop(){to.classList.remove('pop');void to.offsetWidth;to.classList.add('pop');}
+  function update(){
+    to.textContent=nameIn.value.trim()||'Friend';
+    var f=sendIn.value.trim();
+    from.textContent=f?('With love, '+f+' ❤️'):'';
+    pop();
+  }
+  nameIn.addEventListener('input',update);
+  sendIn.addEventListener('input',update);
+  document.getElementById('replay').addEventListener('click',function(){
+    document.querySelectorAll('h1,.msg').forEach(function(e){e.style.animation='none';void e.offsetWidth;e.style.animation='';});
+    pop();
+  });
+  pop();
+
+  // snow
+  var cv=document.getElementById('snow'),cx=cv.getContext('2d'),W,H,flakes=[];
+  function size(){W=cv.width=innerWidth;H=cv.height=innerHeight;}
+  size();addEventListener('resize',size);
+  for(var k=0;k<90;k++)flakes.push({x:Math.random()*innerWidth,y:Math.random()*innerHeight,r:Math.random()*2.8+.8,v:Math.random()*1+.4,d:Math.random()*Math.PI*2});
+  (function loop(){
+    cx.clearRect(0,0,W,H);cx.fillStyle='rgba(255,255,255,.85)';cx.beginPath();
+    flakes.forEach(function(f){
+      f.y+=f.v;f.d+=.01;f.x+=Math.sin(f.d)*.6;
+      if(f.y>H){f.y=-5;f.x=Math.random()*W;}
+      cx.moveTo(f.x,f.y);cx.arc(f.x,f.y,f.r,0,6.283);
+    });
+    cx.fill();requestAnimationFrame(loop);
+  })();
+})();
+</script>
+</body>
+</html>
